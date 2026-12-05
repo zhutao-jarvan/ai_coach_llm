@@ -1,0 +1,11 @@
+# Machine-specific runtime data, models, and virtual environments
+/data/
+/docs/test_env.md
+.venv/
+venv/
+
+# Python-generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
