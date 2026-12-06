@@ -2,6 +2,8 @@
 
 > 目标：通过工程实践、源码阅读和 AI 辅助开发，深入理解现代 LLM 的架构及推理过程，并最终独立实现一个简化版的 DeepSeek-V2-Lite 推理框架。
 
+本计划定义**学什么、按什么顺序学、怎样算学会**。续学时查看[学习进度](deepseek_v2_lite_progress.md)；复跑实验查看[环境快照](docs/test_env.md)。日常收尾不改本计划，只有学习者明确要求调整路线或验收标准时才更新。
+
 - **项目类型**：个人 LLM 架构学习项目
 - **核心模型**：DeepSeek-V2-Lite-Chat
 - **主要开发语言**：Python
@@ -49,7 +51,7 @@
 - 不以 CUDA Kernel、Triton 或算子融合为当前学习目标。
 - 使用 AI 辅助源码阅读、算法分析、代码实现和测试。
 - 所有重要技术结论都通过实验或源码验证。
-- 学习笔记由本人维护，AI 负责技术审查和纠错。
+- 个人学习笔记保存在 `notes/`，由学习者维护；AI 可应邀审查，未经明确授权不改稿。
 
 ---
 
@@ -91,6 +93,13 @@
 - [DeepSeek-V2-Lite Base](https://huggingface.co/deepseek-ai/DeepSeek-V2-Lite)
 - [DeepSeek-V2 官方 GitHub](https://github.com/deepseek-ai/DeepSeek-V2)
 - [DeepSeek-V2 技术论文](https://arxiv.org/abs/2405.04434)
+
+**备用下载源：ModelScope（魔搭）**。如果本机 Linux 无法直连 Hugging Face，可从同名仓库获取配置、Tokenizer、模型源码和原始权重：
+
+- [DeepSeek-V2-Lite-Chat（ModelScope）](https://www.modelscope.cn/models/deepseek-ai/DeepSeek-V2-Lite-Chat)
+- [DeepSeek-V2-Lite Base（ModelScope）](https://www.modelscope.cn/models/deepseek-ai/DeepSeek-V2-Lite)
+
+记录实际使用的仓库和 revision，不假定两个平台的分支或文件完全一致。做差分测试时，两套实现使用同一份权重和 Tokenizer。源码阅读和 Tokenizer 实验只需按需获取相关小文件，不必下载 `safetensors` 权重分片。
 
 优先选择 Chat 版本。
 
@@ -516,19 +525,19 @@ torch.testing.assert_close(
 
 ## 7. 第一阶段详细执行计划
 
-第一阶段是整个项目的基础，优先完成以下里程碑。
+第一阶段是整个项目的基础。M1–M4 定义任务及验收标准，不在此勾选完成状态；实际进展和证据见[学习进度](deepseek_v2_lite_progress.md)。
 
 ### M1：核验当前环境，建立可复现的最小运行链路
 
-- [ ] 按 [docs/test_env.md](docs/test_env.md) 的复查建议采集当前环境快照；环境变化时更新快照。
-- [ ] 确认本次使用的 GPU 型号、显存、驱动状态和可用计算后端；无法确认时，不将 GPU 推理列为当前必做项。
-- [ ] 选择当前系统支持的 Python 版本，在独立 Virtual Environment 中安装依赖；不要求为了计划而固定使用 Python 3.11。
-- [ ] 根据实测设备和驱动选择匹配的 PyTorch 与计算后端。
-- [ ] 验证 PyTorch 导入；若 GPU 可用，再用最小张量运算确认实际 GPU 执行。
-- [ ] 若 GPU 条件尚未满足，先完成源码阅读及小型 CPU / 随机 Tensor 实验，暂缓完整模型下载与推理。
-- [ ] GPU 验证通过后，根据可用显存选择量化推理方案；若本机资源不满足，先核验可用的远端计算环境，或继续做不依赖完整模型的算法学习。
-- [ ] 在确认资源足够且运行路径可行后，再固定模型 revision、Tokenizer 和软件版本，并尝试完成中文对话。
-- [ ] 如使用远端 BF16 参考环境，单独记录并验证该环境的 GPU、显存、软件版本和访问状态。
+- 按 [docs/test_env.md](docs/test_env.md) 的复查建议采集当前环境快照；环境变化时更新快照。
+- 确认本次使用的 GPU 型号、显存、驱动状态和可用计算后端；无法确认时，不将 GPU 推理列为当前必做项。
+- 选择当前系统支持的 Python 版本，在独立 Virtual Environment 中安装依赖；不要求为了计划而固定使用 Python 3.11。
+- 根据实测设备和驱动选择匹配的 PyTorch 与计算后端。
+- 验证 PyTorch 导入；若 GPU 可用，再用最小张量运算确认实际 GPU 执行。
+- 若 GPU 条件尚未满足，先完成源码阅读及小型 CPU / 随机 Tensor 实验，暂缓完整模型下载与推理。
+- GPU 验证通过后，根据可用显存选择量化推理方案；若本机资源不满足，先核验可用的远端计算环境，或继续做不依赖完整模型的算法学习。
+- 在确认资源足够且运行路径可行后，再固定模型 revision、Tokenizer 和软件版本，并尝试完成中文对话。
+- 如使用远端 BF16 参考环境，单独记录并验证该环境的 GPU、显存、软件版本和访问状态。
 
 验收标准：
 
@@ -536,16 +545,16 @@ torch.testing.assert_close(
 
 ### M2：理解 Tokenizer 和模型输入输出
 
-- [ ] 阅读 Tokenizer 文件。
-- [ ] 理解词表。
-- [ ] 理解 Token ID。
-- [ ] 理解 Chat Template。
-- [ ] 打印完整 Prompt Token IDs。
-- [ ] 理解 Embedding。
-- [ ] 打印 Embedding Shape。
-- [ ] 理解 LM Head。
-- [ ] 打印 Logits Shape。
-- [ ] 理解 Greedy Decoding。
+- 阅读 Tokenizer 文件。
+- 理解词表。
+- 理解 Token ID。
+- 理解 Chat Template。
+- 打印完整 Prompt Token IDs。
+- 理解 Embedding。
+- 打印 Embedding Shape。
+- 理解 LM Head。
+- 打印 Logits Shape。
+- 理解 Greedy Decoding。
 
 验收标准：
 
@@ -553,16 +562,16 @@ torch.testing.assert_close(
 
 ### M3：理解 Transformer 内部结构
 
-- [ ] 阅读 config.json。
-- [ ] 阅读 modeling_deepseek.py。
-- [ ] 定位模型入口。
-- [ ] 定位 Transformer Layer。
-- [ ] 理解 27 层结构。
-- [ ] 区分 Dense FFN 和 MoE。
-- [ ] 定位 MLA。
-- [ ] 定位 Router 和 Expert。
-- [ ] 观察每层 Hidden States。
-- [ ] 记录主要 Tensor Shape。
+- 阅读 config.json。
+- 阅读 modeling_deepseek.py。
+- 定位模型入口。
+- 定位 Transformer Layer。
+- 理解 27 层结构。
+- 区分 Dense FFN 和 MoE。
+- 定位 MLA。
+- 定位 Router 和 Expert。
+- 观察每层 Hidden States。
+- 记录主要 Tensor Shape。
 
 验收标准：
 
@@ -570,15 +579,15 @@ torch.testing.assert_close(
 
 ### M4：理解 Prefill、Decode 和 KV Cache
 
-- [ ] 研究 Prefill。
-- [ ] 研究 Decode。
-- [ ] 理解 Causal Attention Mask。
-- [ ] 理解 KV Cache 的作用。
-- [ ] 观察 Prefill 阶段的 Tensor Shape。
-- [ ] 观察 Decode 阶段的 Tensor Shape。
-- [ ] 观察每轮生成的 Token。
-- [ ] 记录 KV Cache 的结构和大小。
-- [ ] 对比 Prefill 和 Decode 的计算过程。
+- 研究 Prefill。
+- 研究 Decode。
+- 理解 Causal Attention Mask。
+- 理解 KV Cache 的作用。
+- 观察 Prefill 阶段的 Tensor Shape。
+- 观察 Decode 阶段的 Tensor Shape。
+- 观察每轮生成的 Token。
+- 记录 KV Cache 的结构和大小。
+- 对比 Prefill 和 Decode 的计算过程。
 
 验收标准：
 
@@ -693,55 +702,7 @@ AI 审查笔记时重点检查：
 
 ---
 
-## 10. 第一个实际任务
-
-本机环境核验、PyTorch CUDA 张量验证和现有量化模型推理参考均已完成，不把下载完整 BF16 权重作为后续小型算法实验的前置条件。
-
-验证结果和复跑命令记录在 [docs/test_env.md](docs/test_env.md)：PyTorch 安装在隔离环境 `data/.venv`，CUDA runtime 为 13.0；RTX 5080 上 FP32/BF16 小矩阵乘法通过。已有 Q4_K_M GGUF 也已由 llama.cpp 在本机 CUDA 上跑通短上下文生成。
-
-下一步可以从输入与生成流程观察、Tokenizer 和 Shape 记录开始，再进入独立 PyTorch 随机 Tensor 算法实现。完整权重差分验证仍需另行评估原始权重格式、内存占用和参考环境；目前不需要额外下载模型权重。
-
-环境变化或需要更新快照时，先执行只读检查：
-
-```bash
-uname -a
-lsb_release -a
-lscpu
-free -h
-df -h / /home
-lspci -nnk
-nvidia-smi
-python3 --version
-python3 -c 'import importlib.util; print("PyTorch installed:", importlib.util.find_spec("torch") is not None)'
-```
-
-本机已完成的检查点：
-
-1. 已确认 RTX 5080、16 GiB 显存、驱动和 CUDA 设备可用。
-2. 已在独立 Python 环境安装兼容的 PyTorch，并通过实际 FP32/BF16 GPU 张量运算验证。
-3. 已用现有 GGUF 在 llama.cpp 上完成全层 CUDA 短上下文生成验证；没有为此额外下载模型权重。
-4. 已将环境快照、验证结果和复跑命令记录到 `docs/test_env.md`。
-
-明日可从 M2 的 Tokenizer、Prompt/Chat Template 和模型输入输出观察开始；小型算法实验可在本机 CPU/GPU 上推进。
-
-### 当前项目状态
-
-| 项目 | 状态 |
-|---|---|
-| 学习目标确定 | 已完成 |
-| 环境快照记录 | 已完成（当前快照见 `docs/test_env.md`；切换环境后重查） |
-| 当前 GPU / CUDA 可用性 | 已确认（RTX 5080 / 16 GiB；PyTorch FP32、BF16 张量运算通过） |
-| 模型选择 | 已确定 Chat 优先 |
-| 技术路线 | 已确定 PyTorch Eager |
-| 差分测试方案 | 已确定 |
-| Python / PyTorch 环境 | 已在 `data/.venv` 安装 PyTorch `2.14.1+cu130`；CUDA 冒烟测试通过 |
-| 量化模型运行 | 已使用本机 Q4_K_M GGUF 在 RTX 5080 上完成 4096 token 上下文短提示推理 |
-| 远端 BF16 参考环境 | 未核验，需确认后再安排 |
-| 推理流程分析 | 待完成 |
-
----
-
-## 11. 项目最终验收目标
+## 10. 项目最终验收目标
 
 本项目的最终目标不是重新训练 DeepSeek-V2-Lite，也不是实现一个高性能生产级推理引擎。
 
