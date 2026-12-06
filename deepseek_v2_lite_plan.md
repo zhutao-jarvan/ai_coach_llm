@@ -695,9 +695,11 @@ AI 审查笔记时重点检查：
 
 ## 10. 第一个实际任务
 
-当前暂时不开始实现算法，也不把完整模型运行当作环境检查的前置条件。
+本机环境核验、PyTorch CUDA 张量验证和现有量化模型推理参考均已完成，不把下载完整 BF16 权重作为后续小型算法实验的前置条件。
 
-先查看 [docs/test_env.md](docs/test_env.md)，确认快照对应当前正在使用的环境。该快照记录了目前的主要阻塞：NVIDIA 驱动不可用、PyTorch 未安装，因此 GPU 型号、显存和 CUDA 能力尚未确认。环境快照保存具体机器配置；本计划只规定检查原则和推进门槛。
+验证结果和复跑命令记录在 [docs/test_env.md](docs/test_env.md)：PyTorch 安装在隔离环境 `data/.venv`，CUDA runtime 为 13.0；RTX 5080 上 FP32/BF16 小矩阵乘法通过。已有 Q4_K_M GGUF 也已由 llama.cpp 在本机 CUDA 上跑通短上下文生成。
+
+下一步可以从输入与生成流程观察、Tokenizer 和 Shape 记录开始，再进入独立 PyTorch 随机 Tensor 算法实现。完整权重差分验证仍需另行评估原始权重格式、内存占用和参考环境；目前不需要额外下载模型权重。
 
 环境变化或需要更新快照时，先执行只读检查：
 
@@ -713,14 +715,14 @@ python3 --version
 python3 -c 'import importlib.util; print("PyTorch installed:", importlib.util.find_spec("torch") is not None)'
 ```
 
-按以下顺序推进：
+本机已完成的检查点：
 
-1. 检查 GPU 驱动、设备型号与显存；无法确认 GPU 能力时，不把 GPU 推理列为当前必做项。
-2. 在独立 Python 环境中安装与当前设备和驱动兼容的 PyTorch；先验证导入，再执行最小 GPU 张量运算。
-3. GPU 验证通过后，再决定本机量化模型的运行方案；资源不满足时，先核验替代计算环境或暂缓完整模型运行。
-4. 将本次检查结果记录在 `docs/test_env.md`；更换环境后重新检查，不沿用旧快照。
+1. 已确认 RTX 5080、16 GiB 显存、驱动和 CUDA 设备可用。
+2. 已在独立 Python 环境安装兼容的 PyTorch，并通过实际 FP32/BF16 GPU 张量运算验证。
+3. 已用现有 GGUF 在 llama.cpp 上完成全层 CUDA 短上下文生成验证；没有为此额外下载模型权重。
+4. 已将环境快照、验证结果和复跑命令记录到 `docs/test_env.md`。
 
-第一阶段逐步推进，不提前安装全部工具、下载完整模型或预设某个 GPU 型号。完成一个可验证的任务后，再进入下一项。
+明日可从 M2 的 Tokenizer、Prompt/Chat Template 和模型输入输出观察开始；小型算法实验可在本机 CPU/GPU 上推进。
 
 ### 当前项目状态
 
@@ -728,12 +730,12 @@ python3 -c 'import importlib.util; print("PyTorch installed:", importlib.util.fi
 |---|---|
 | 学习目标确定 | 已完成 |
 | 环境快照记录 | 已完成（当前快照见 `docs/test_env.md`；切换环境后重查） |
-| 当前 GPU / CUDA 可用性 | 待驱动和设备能力核验（见环境快照） |
+| 当前 GPU / CUDA 可用性 | 已确认（RTX 5080 / 16 GiB；PyTorch FP32、BF16 张量运算通过） |
 | 模型选择 | 已确定 Chat 优先 |
 | 技术路线 | 已确定 PyTorch Eager |
 | 差分测试方案 | 已确定 |
-| Python / PyTorch 环境 | 需选择兼容版本并在独立环境安装；当前快照中 PyTorch 未安装 |
-| 量化模型运行 | 待 GPU 能力和可用资源确认 |
+| Python / PyTorch 环境 | 已在 `data/.venv` 安装 PyTorch `2.14.1+cu130`；CUDA 冒烟测试通过 |
+| 量化模型运行 | 已使用本机 Q4_K_M GGUF 在 RTX 5080 上完成 4096 token 上下文短提示推理 |
 | 远端 BF16 参考环境 | 未核验，需确认后再安排 |
 | 推理流程分析 | 待完成 |
 
