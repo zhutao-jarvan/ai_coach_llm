@@ -17,7 +17,7 @@
 
 ## 下次第一步
 
-继续用 Python 调试器跟踪 [`src/run_nf4_chat.py`](src/run_nf4_chat.py)。在首次前向（Prefill）的 Embedding 前后记录输入 Token IDs 和输出张量的形状、`dtype`、`device`，对照输入的序列长度和输出的隐藏维度。
+已阅读并注释 [`src/run_nf4_chat.py`](src/run_nf4_chat.py) 的前向钩子、推理模式和生成参数，见 [12 月 12 日阅读记录](journal/2026-12-12_P1-M2_NF4推理入口与生成控制.md)。接续 [12 月 11 日交接](journal/2026-12-11_P1-M2_NF4推理脚本跟踪.md)，从 `generate()` 进入首次前向，先记录 Embedding 的输入 IDs 和输出张量的 `shape`、`dtype`、`device`，再追到 `lm_head` 和 Logits，最后与下一次单 token 前向对照。
 
 ## 已知限制
 
